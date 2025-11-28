@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+        }
+        .container {
+            display: flex;
+            width: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+            gap: 20px;
+        }
+        .form-box {
+            width: 35%;
+            background: #f2f2f2;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .reviews-box {
+            width: 65%;
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-y: auto;
+            height: calc(100vh - 60px);
+        }
+        .review {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #4CAF50;
+        }
+        label {
+            font-weight: bold;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0 16px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Review Form -->
+    <div class="form-box">
+        <h2>Submit a Review</h2>
+        <label>Username:</label>
+        <input type="text" id="username" placeholder="Enter your name">
+
+        <label>Comment:</label>
+        <textarea id="comment" rows="4" placeholder="Write your review..."></textarea>
+
+        <label>Rating:</label>
+        <select id="rating">
+            <option value="">Select rating</option>
+            <option value="1">1 ⭐</option>
+            <option value="2">2 ⭐⭐</option>
+            <option value="3">3 ⭐⭐⭐</option>
+            <option value="4">4 ⭐⭐⭐⭐</option>
+            <option value="5">5 ⭐⭐⭐⭐⭐</option>
+        </select>
+
+        <button onclick="submitReview()">Submit Review</button>
+    </div>
+
+    <!-- Reviews Display -->
+    <div class="reviews-box" id="reviewsBox">
+        <h2>User Reviews</h2>
+    </div>
+
+</div>
+
+<script>
+    // Load existing reviews on page load
+    window.onload = function() {
+        loadReviews();
+    }
+
+    function submitReview() {
+        let username = document.getElementById("username").value.trim();
+        let comment = document.getElementById("comment").value.trim();
+        let rating = document.getElementById("rating").value;
+
+        if (!username || !comment || !rating) {
+            alert("Please fill all fields!");
+            return;
+        }
+
+        let review = {
+            username: username,
+            comment: comment,
+            rating: rating,
+            time: new Date().toLocaleString()
+        };
+
+        let reviews = JSON.parse(localStorage.getItem("reviews")) || [];
+        reviews.push(review);
+        localStorage.setItem("reviews", JSON.stringify(reviews));
+
+        document.getElementById("username").value = "";
+        document.getElementById("comment").value = "";
+        document.getElementById("rating").value = "";
+
+        loadReviews();
+    }
+
+    function loadReviews() {
+        let reviews = JSON.parse(localStorage.getItem("reviews")) || [];
+        let reviewsBox = document.getElementById("reviewsBox");
+
+        reviewsBox.innerHTML = "<h2>User Reviews</h2>";
+
+        reviews.slice().reverse().forEach(r => {
+            let div = document.createElement("div");
+            div.className = "review";
+            div.innerHTML = `
+                <p><strong>${r.username}</strong> <span style="color:#888;font-size:12px;">(${r.time})</span></p>
+                <p>Rating: ${"⭐".repeat(r.rating)}</p>
+                <p>${r.comment}</p>
+            `;
+            reviewsBox.appendChild(div);
+        });
+    }
+</script>
+
+</body>
+</html>
